@@ -30,4 +30,4 @@ jobs:
         with:
           name: thanosmod
           path: build/libs/*.jar
-          2
+        
