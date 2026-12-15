@@ -12,13 +12,22 @@ jobs:
           distribution: temurin
           java-version: |
             8
-            21
+            25
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.5.0
-      - run: gradle build --no-daemon --stacktrace
+      - name: Compilar
+        run: |
+          set -o pipefail
+          gradle build --no-daemon --stacktrace 2>&1 | tee log.txt || {
+            msg=$(grep -A20 -E "What went wrong|error:" log.txt | head -40)
+            msg="${msg//'%'/'%25'}"
+            msg="${msg//$'\n'/'%0A'}"
+            echo "::error title=Erro do Gradle::$msg"
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: thanosmod
           path: build/libs/*.jar
-          
+          2
